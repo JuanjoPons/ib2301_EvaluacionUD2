@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prueba UD2 · IB2301 · TMV26B</title>
+<style>
+  :root{--bg:#f5f1ec;--card:#fff;--ink:#23213a;--muted:#7b7890;--acc:#6c5ce7;--acc2:#8e7cf5;--ok:#2fb67c;--ko:#e5534b;--warn:#f59e0b;--line:#ebe7f2}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--ink);line-height:1.45}
+  .app{display:grid;grid-template-columns:230px 1fr;min-height:100vh}
+  aside{background:var(--card);padding:20px 16px;border-right:1px solid var(--line);position:sticky;top:0;height:100vh;overflow:auto}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:1.05em;margin-bottom:22px}
+  .logo{width:36px;height:36px;border-radius:10px;background:var(--acc);display:grid;place-items:center;color:#fff;font-weight:700}
+  nav a{display:block;padding:10px 12px;border-radius:12px;color:var(--ink);text-decoration:none;margin-bottom:6px;font-size:.95em}
+  nav a.on{background:var(--acc);color:#fff;box-shadow:0 6px 16px rgba(108,92,231,.3)}
+  nav a:hover:not(.on){background:#f2f0fb}
+  .tip{margin-top:22px;background:linear-gradient(160deg,#f1ecff,#e4f7ee);border-radius:16px;padding:14px;font-size:.88em}
+  main{padding:20px 26px 40px;min-width:0}
+  .top{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap}
+  .top h1{margin:0;font-size:1.6em}
+  .top p{margin:4px 0 0;color:var(--muted)}
+  .right{display:flex;align-items:center;gap:12px}
+  .right select{padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:#fff}
+  .avatar{width:52px;height:52px;border-radius:50%;background:#fff;border:2px solid var(--line);overflow:hidden}
+  .avatar svg{width:100%;height:100%}
+  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;margin:20px 0}
+  .stat{background:var(--card);border-radius:18px;padding:16px 18px;box-shadow:0 2px 10px rgba(35,33,58,.05)}
+  .stat .l{color:var(--muted);font-size:.88em}
+  .stat .v{font-size:1.6em;font-weight:700;margin-top:4px}
+  .stat .s{font-size:.82em;color:var(--muted)}
+  .timer.low{color:var(--ko)}
+  .panel{background:var(--card);border-radius:18px;padding:18px 20px;box-shadow:0 2px 10px rgba(35,33,58,.05);margin-bottom:16px}
+  .panel h2{font-size:1.05em;margin:0 0 4px}
+  .panel .hint{color:var(--muted);font-size:.88em;margin:0 0 12px}
+  .idgrid{display:grid;grid-template-columns:1fr 1fr auto;gap:12px;align-items:end}
+  @media (max-width:760px){.idgrid{grid-template-columns:1fr}.app{grid-template-columns:1fr}aside{position:static;height:auto}}
+  label.f{display:block;font-size:.88em;color:var(--muted)}
+  input[type=text],input[type=email],textarea,select.sel{width:100%;padding:9px 11px;border:1px solid var(--line);border-radius:10px;background:#fff;font:inherit;color:var(--ink);margin-top:4px}
+  input[type=text].gap{width:auto;min-width:170px;display:inline-block;margin:0 4px;padding:5px 8px}
+  textarea{min-height:170px;resize:vertical}
+  button{font:inherit;padding:11px 18px;border-radius:12px;border:1px solid var(--acc);cursor:pointer}
+  button.pri{background:var(--acc);color:#fff}
+  button.sec{background:#fff;color:var(--acc)}
+  button:disabled{opacity:.45;cursor:not-allowed}
+  fieldset{border:0;margin:0;padding:0;min-width:0}
+  fieldset[disabled] .panel{opacity:.6}
+  .q{border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:10px 0;background:#fff}
+  .q h3{margin:0 0 8px;font-size:.98em;font-weight:600}
+  .q.ok{background:#e9f8f1;border-color:#b8e7d0}
+  .q.ko{background:#fdeeed;border-color:#f3c2be}
+  .opt{display:block;padding:4px 2px;cursor:pointer}
+  .sol{font-size:.88em;color:#4a4760;margin-top:6px}
+  table{width:100%;border-collapse:collapse}
+  td{padding:6px 6px;vertical-align:middle}
+  td.k{font-weight:600;width:38%}
+  .actions{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0}
+  #err{color:var(--ko);font-weight:600;min-height:1.3em}
+  #result{display:none;background:var(--card);border:2px solid var(--acc);border-radius:18px;padding:16px 18px;margin-top:10px}
+  #result .score{font-size:1.25em;font-weight:700;margin:6px 0}
+  .muted{color:var(--muted);font-size:.9em}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside>
+    <div class="brand"><div class="logo">IB</div><span id="brandTxt"></span></div>
+    <nav id="nav"></nav>
+    <div class="tip"><b id="tipT"></b><div id="tipX" style="margin-top:6px"></div></div>
+  </aside>
+
+  <main>
+    <div class="top">
+      <div>
+        <h1 id="greet"></h1>
+        <p id="sub"></p>
+      </div>
+      <div class="right">
+        <select id="lang" aria-label="Idioma">
+          <option value="es">Español</option>
+          <option value="ca">Català</option>
+        </select>
+        <div class="avatar" id="avatar" title="Mecánico de mantenimiento de embarcaciones"></div>
+      </div>
+    </div>
+
+    <section class="cards" id="cards"></section>
+
+    <section class="panel" id="idPanel">
+      <h2 id="idT"></h2>
+      <p class="hint" id="idH"></p>
+      <div class="idgrid">
+        <label class="f"><span id="lblName"></span><input type="text" id="inName" data-k="name" autocomplete="name"></label>
+        <label class="f"><span id="lblEmail"></span><input type="email" id="inEmail" data-k="email" autocomplete="email"></label>
+        <button class="pri" id="btnStart" type="button"></button>
+      </div>
+      <div class="muted" id="idErr" style="margin-top:8px;color:#e5534b;font-weight:600"></div>
+    </section>
+
+    <fieldset id="fs" disabled>
+      <div id="form"></div>
+      <div class="actions">
+        <button class="sec" id="btnCorr" type="button"></button>
+        <button class="pri" id="btnSend" type="button"></button>
+      </div>
+    </fieldset>
+    <div id="err"></div>
+    <section id="result"></section>
+  </main>
+</div>
+
+<script>
+/* ===================== CONFIGURACIÓN ===================== */
+// Pega aquí la URL de la "Aplicación web" del Apps Script (Implementar > Nueva implementación > Aplicación web).
+const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzB5sEsb3wq1EK7E-Dna4ZiNdBCSKmru-J8aazx3TQjSulGtXruk4wtIDrOpbYjds5E/exec";
+const DURATION_MIN = 70;
+const TOTAL_AUTO = 7;   // 20 test x 0,2 + 5 relacionar x 0,2 + 5 huecos x 0,2 + 5 breves x 0,2
+const CASE_MAX = 3;
+
+/* ===================== TEXTOS DE INTERFAZ ===================== */
+const UI = {
+  es: {
+    brand: "IB2301 · Aula",
+    nav: [["#s0","Prueba"],["#s1","A. Tipo test"],["#s2","B. Relacionar"],["#s3","C. Rellenar huecos"],["#s4","D. Respuesta breve"],["#s5","E. Caso práctico"]],
+    tipT: "Consejo", tipX: "Tienes 70 minutos. Reserva unos 15 para el caso práctico y revisa las preguntas de test al final.",
+    greetNo: "Prueba de evaluación", greetHi: "Hola, ", sub: "Unidad 2 · Obligaciones laborales y fiscales · RA2 · Módulo IB2301 · Grupo TMV26B",
+    cTime: "Tiempo restante", cTimeS: "de 70 minutos", cAns: "Respondidas", cAnsS: "de 36 preguntas", cGroup: "Grupo", cGroupS: "Módulo IB2301", cScore: "Automática", cScoreS: "sobre 7 puntos",
+    idT: "Datos del alumno", idH: "Escribe tu nombre y tu correo. Al pulsar «Empezar prueba» se activa el examen y el tiempo empieza a contar.",
+    name: "Nombre alumno", email: "Correo electrónico (recibirás una copia)", start: "Empezar prueba",
+    errName: "Escribe tu nombre.", errEmail: "Escribe un correo electrónico válido.", errScript: "La prueba no está conectada al servidor de registro. Avisa al docente.",
+    choose: "Elige una opción…", corr: "Corregir", send: "Enviar prueba",
+    secs: ["A. Tipo test (0,2 pts cada pregunta)","B. Relaciona cada concepto con su descripción (0,2 pts por pareja)","C. Rellena los huecos (0,2 pts cada uno)","D. Respuesta breve: una o dos palabras (0,2 pts cada una)","E. Caso práctico (3 pts, corregido por el docente)"],
+    caseLbl: "Escribe tu solución del caso práctico:",
+    sol: "Solución orientativa", ok: "Correcta", ko: "Incorrecta", right: "Respuesta correcta", mine: "Tu respuesta", empty: "(sin responder)",
+    resTitle: "Resultado de la corrección", prov: "Puntuación automática provisional:", of: "sobre 7 puntos",
+    pend: "Caso práctico: pendiente de revisión del docente (sobre 3 puntos). La calificación final se publicará tras la revisión.",
+    sent: "Prueba enviada. Recibirás una copia de tu examen y de la corrección en tu correo.",
+    timeUp: "Se ha agotado el tiempo. La prueba se envía automáticamente.",
+    sending: "Enviando…", sentBtn: "Enviada",
+    L: { alumno: "Alumno/a", correo: "Correo", idioma: "Idioma", detalle: "Detalle", caso: "Caso práctico", grupo: "Grupo" },
+    subj: "Prueba UD2 IB2301 - TMV26B - ",
+    pre: { t: "T", r: "R", h: "H", s: "B" }
+  },
+  ca: {
+    brand: "IB2301 · Aula",
+    nav: [["#s0","Prova"],["#s1","A. Tipus test"],["#s2","B. Relacionar"],["#s3","C. Omplir buits"],["#s4","D. Resposta breu"],["#s5","E. Cas pràctic"]],
+    tipT: "Consell", tipX: "Tens 70 minuts. Reserva uns 15 per al cas pràctic i revisa les preguntes de test al final.",
+    greetNo: "Prova d'avaluació", greetHi: "Hola, ", sub: "Unitat 2 · Obligacions laborals i fiscals · RA2 · Mòdul IB2301 · Grup TMV26B",
+    cTime: "Temps restant", cTimeS: "de 70 minuts", cAns: "Respostes", cAnsS: "de 36 preguntes", cGroup: "Grup", cGroupS: "Mòdul IB2301", cScore: "Automàtica", cScoreS: "sobre 7 punts",
+    idT: "Dades de l'alumne", idH: "Escriu el teu nom i el teu correu. En prémer «Començar la prova» s'activa l'examen i el temps comença a comptar.",
+    name: "Nom alumne", email: "Correu electrònic (rebràs una còpia)", start: "Començar la prova",
+    errName: "Escriu el teu nom.", errEmail: "Escriu un correu electrònic vàlid.", errScript: "La prova no està connectada al servidor de registre. Avisa el docent.",
+    choose: "Tria una opció…", corr: "Corregir", send: "Enviar la prova",
+    secs: ["A. Tipus test (0,2 pts cada pregunta)","B. Relaciona cada concepte amb la seva descripció (0,2 pts per parella)","C. Omple els buits (0,2 pts cada un)","D. Resposta breu: una o dues paraules (0,2 pts cada una)","E. Cas pràctic (3 pts, corregit pel docent)"],
+    caseLbl: "Escriu la teva solució del cas pràctic:",
+    sol: "Solució orientativa", ok: "Correcta", ko: "Incorrecta", right: "Resposta correcta", mine: "La teva resposta", empty: "(sense respondre)",
+    resTitle: "Resultat de la correcció", prov: "Puntuació automàtica provisional:", of: "sobre 7 punts",
+    pend: "Cas pràctic: pendent de revisió del docent (sobre 3 punts). La qualificació final es publicarà després de la revisió.",
+    sent: "Prova enviada. Rebràs una còpia de l'examen i de la correcció al teu correu.",
+    timeUp: "S'ha acabat el temps. La prova s'envia automàticament.",
+    sending: "Enviant…", sentBtn: "Enviada",
+    L: { alumno: "Alumne/a", correo: "Correu", idioma: "Llengua", detalle: "Detall", caso: "Cas pràctic", grupo: "Grup" },
+    subj: "Prova UD2 IB2301 - TMV26B - ",
+    pre: { t: "T", r: "R", h: "H", s: "B" }
+  }
+};
+
+/* ===================== CONTENIDO ===================== */
+const DATA = {
+  es: {
+    test: [
+      { q: "¿Antes de cuándo debe darse de alta un autónomo en el RETA?", o: ["Antes de empezar la actividad", "Cuando llegue la primera factura", "A final de año", "Cuando se cobre el primer pago"], a: 0 },
+      { q: "Un TRADE obtiene al menos el… de sus ingresos de un solo cliente.", o: ["50 %", "75 %", "90 %", "100 %"], a: 1 },
+      { q: "¿Qué caracteriza a un falso autónomo?", o: ["Tiene un contrato mercantil propio", "Trabaja como un asalariado pero figura como autónomo", "No cotiza a la Seguridad Social", "Es socio mayoritario de una SL"], a: 1 },
+      { q: "Desde 2023, la cuota de los autónomos depende de…", o: ["Un importe fijo igual para todos", "Los rendimientos reales", "El número de clientes", "La edad del autónomo"], a: 1 },
+      { q: "¿Para qué sirve el modelo 036/037?", o: ["Declarar la Renta cada año", "Comunicar el alta, modificación o baja de una actividad", "Pagar el IVA trimestral", "Darse de alta en el RETA"], a: 1 },
+      { q: "El IVA es un impuesto…", o: ["Directo", "Indirecto", "Una tasa", "Una contribución especial"], a: 1 },
+      { q: "¿Cuándo se presenta el modelo 303 del primer trimestre?", o: ["20 de abril", "20 de julio", "20 de octubre", "30 de enero"], a: 0 },
+      { q: "El tipo general del Impuesto sobre Sociedades es del…", o: ["15 %", "21 %", "25 %", "30 %"], a: 2 },
+      { q: "Una factura simplificada puede emitirse para importes de hasta…", o: ["400 € con IVA incluido", "1.000 € sin IVA", "3.000 € sin límite de importe", "No tiene límite"], a: 0 },
+      { q: "El modelo 130 es un pago fraccionado equivalente a… del rendimiento neto acumulado.", o: ["el 5 %", "el 15 %", "el 20 %", "el 25 %"], a: 2 },
+      { q: "El modelo 202 (pago fraccionado del Impuesto sobre Sociedades) se presenta en…", o: ["abril, octubre y diciembre", "enero y julio", "marzo, junio, septiembre y diciembre", "ninguna de las anteriores"], a: 0 },
+      { q: "¿A partir de qué importe anual de operaciones con un tercero hay que presentar el modelo 347?", o: ["3.005,06 €", "1.000 €", "10.000 €", "500 €"], a: 0 },
+      { q: "Una sociedad civil con objeto mercantil tributa…", o: ["En el IRPF de cada socio", "En el Impuesto sobre Sociedades", "En el IBI", "No tributa"], a: 1 },
+      { q: "En una comunidad de bienes, los rendimientos se…", o: ["Tributan en el Impuesto sobre Sociedades", "Atribuyen a cada comunero, que los declara en su IRPF", "No tributan nunca", "Pagan IVA"], a: 1 },
+      { q: "La tasa de basuras de una nave se paga por…", o: ["Una capacidad económica", "Un servicio público concreto", "Una obra pública que beneficia a la zona", "Tener un establecimiento abierto"], a: 1 },
+      { q: "¿Cuál es la diferencia entre una contribución especial y una tasa?", o: ["La contribución especial se paga por un beneficio de una obra pública; la tasa, por un servicio", "La tasa se paga por la capacidad económica", "No hay ninguna diferencia", "La contribución especial la paga solo la Administración"], a: 0 },
+      { q: "Los impuestos directos gravan…", o: ["El consumo", "La renta o el patrimonio", "Solo las herencias", "Solo las tasas"], a: 1 },
+      { q: "Un taller factura 800 € más IVA al 21 %. La cuota de IVA repercutido es…", o: ["21 €", "168 €", "800 €", "968 €"], a: 1 },
+      { q: "La declaración responsable para abrir un taller se presenta…", o: ["Después de empezar a trabajar", "Antes de empezar la actividad", "Solo si Hacienda lo pide", "En la Seguridad Social"], a: 1 },
+      { q: "¿Qué obligación tiene el autónomo al contratar a su primer trabajador?", o: ["Dar de alta al trabajador antes de que empiece y cotizar por él", "Esperar a la primera factura", "Ninguna", "Pagar el IVA del salario"], a: 0 }
+    ],
+    match: {
+      c: ["Modelo 303", "Modelo 111", "Modelo 390", "Modelo 115", "Modelo 130"],
+      d: ["Pago fraccionado del IRPF del autónomo", "Resumen anual del IVA", "Retenciones por alquiler de local", "IVA trimestral", "Retenciones a trabajadores y profesionales"],
+      a: [3, 4, 1, 2, 0]
+    },
+    gaps: [
+      { t: "El régimen de la Seguridad Social de los autónomos se llama ____.", ans: ["RETA"] },
+      { t: "Los impuestos se clasifican en directos e ____.", ans: ["indirectos", "indirecto"] },
+      { t: "El resultado del modelo 303 es el IVA ____ menos el IVA soportado.", ans: ["repercutido"] },
+      { t: "El modelo 130 es un pago ____ del IRPF del autónomo.", ans: ["fraccionado"] },
+      { t: "La declaración responsable para abrir un taller se presenta en el ____.", ans: ["ayuntamiento"] }
+    ],
+    short: [
+      { q: "¿Cuáles son las siglas del documento único electrónico para tramitar la constitución de una empresa?", ans: ["DUE"] },
+      { q: "¿Cómo se llama el impuesto que la AEAT cobra sobre la renta de las personas físicas? (siglas)", ans: ["IRPF"] },
+      { q: "¿Qué tipo de factura se utiliza para operaciones de importe pequeño?", ans: ["simplificada", "factura simplificada"] },
+      { q: "¿Cómo se llama el tributo que pagan los propietarios de inmuebles y cobran los ayuntamientos? (siglas)", ans: ["IBI"] },
+      { q: "¿Qué modelo resume anualmente las retenciones a trabajadores y profesionales? (número)", ans: ["190", "modelo 190"] }
+    ],
+    caso: "Un electricista naval autónomo inicia actividad en Ciutadella. En su primer trimestre factura 9.000 € más IVA al 21 %. Sus compras y gastos deducibles suman 3.000 € más IVA al 21 %. Se pide: a) Calcula el IVA repercutido, el IVA soportado y el resultado del modelo 303, e indica su plazo de presentación. b) Calcula el rendimiento neto y el pago fraccionado del modelo 130 (20 %). c) Indica qué trámites de alta debe hacer antes de empezar a trabajar y qué obligaciones laborales tendría si contratara a un ayudante.",
+    casoSol: "a) IVA repercutido: 9.000 × 21 % = 1.890 €. IVA soportado: 3.000 × 21 % = 630 €. Resultado: 1.890 − 630 = 1.260 € a ingresar; plazo hasta el 20 de abril (1T). b) Rendimiento neto: 9.000 − 3.000 = 6.000 €; modelo 130: 20 % = 1.200 €. c) Alta en el RETA antes de empezar la actividad; modelo 036/037; declaración responsable o licencia municipal en el ayuntamiento. Si contrata a un ayudante: alta antes de que empiece, nómina, cotización por él y convenio colectivo que corresponda."
+  },
+  ca: {
+    test: [
+      { q: "Abans de quan s'ha de donar d'alta un autònom al RETA?", o: ["Abans de començar l'activitat", "Quan arribi la primera factura", "A final d'any", "Quan es cobri el primer pagament"], a: 0 },
+      { q: "Un TRADE obté almenys el… dels seus ingressos d'un únic client.", o: ["50 %", "75 %", "90 %", "100 %"], a: 1 },
+      { q: "Què caracteritza un fals autònom?", o: ["Té un contracte mercantil propi", "Treballa com un assalariat però figura com a autònom", "No cotitza a la Seguretat Social", "És soci majoritari d'una SL"], a: 1 },
+      { q: "Des de 2023, la quota dels autònoms depèn de…", o: ["Un import fix igual per a tothom", "Els rendiments reals", "El nombre de clients", "L'edat de l'autònom"], a: 1 },
+      { q: "Per a què serveix el model 036/037?", o: ["Declarar la Renda cada any", "Comunicar l'alta, la modificació o la baixa d'una activitat", "Pagar l'IVA trimestral", "Donar-se d'alta al RETA"], a: 1 },
+      { q: "L'IVA és un impost…", o: ["Directe", "Indirecte", "Una taxa", "Una contribució especial"], a: 1 },
+      { q: "Quan es presenta el model 303 del primer trimestre?", o: ["20 d'abril", "20 de juliol", "20 d'octubre", "30 de gener"], a: 0 },
+      { q: "El tipus general de l'Impost sobre Societats és del…", o: ["15 %", "21 %", "25 %", "30 %"], a: 2 },
+      { q: "Una factura simplificada es pot emetre per a imports de fins a…", o: ["400 € amb IVA inclòs", "1.000 € sense IVA", "3.000 € sense límit d'import", "No té límit"], a: 0 },
+      { q: "El model 130 és un pagament fraccionat equivalent al… del rendiment net acumulat.", o: ["5 %", "15 %", "20 %", "25 %"], a: 2 },
+      { q: "El model 202 (pagament fraccionat de l'Impost sobre Societats) es presenta a…", o: ["abril, octubre i desembre", "gener i juliol", "març, juny, setembre i desembre", "cap de les anteriors"], a: 0 },
+      { q: "A partir de quin import anual d'operacions amb un tercer cal presentar el model 347?", o: ["3.005,06 €", "1.000 €", "10.000 €", "500 €"], a: 0 },
+      { q: "Una societat civil amb objecte mercantil tributa…", o: ["A l'IRPF de cada soci", "A l'Impost sobre Societats", "A l'IBI", "No tributa"], a: 1 },
+      { q: "En una comunitat de béns, els rendiments s'…", o: ["Tributen a l'Impost sobre Societats", "Atribueixen a cada comuner, que els declara a l'IRPF", "Mai no tributen", "Paguen IVA"], a: 1 },
+      { q: "La taxa d'escombraries d'una nau es paga per…", o: ["Una capacitat econòmica", "Un servei públic concret", "Una obra pública que beneficia la zona", "Tenir un establiment obert"], a: 1 },
+      { q: "Quina és la diferència entre una contribució especial i una taxa?", o: ["La contribució especial es paga per un benefici d'una obra pública; la taxa, per un servei", "La taxa es paga per la capacitat econòmica", "No hi ha cap diferència", "La contribució especial la paga només l'Administració"], a: 0 },
+      { q: "Els impostos directes graven…", o: ["El consum", "La renda o el patrimoni", "Només les herències", "Només les taxes"], a: 1 },
+      { q: "Un taller factura 800 € més IVA al 21 %. La quota d'IVA repercutit és…", o: ["21 €", "168 €", "800 €", "968 €"], a: 1 },
+      { q: "La declaració responsable per obrir un taller es presenta…", o: ["Després de començar a treballar", "Abans de començar l'activitat", "Només si Hisenda ho demana", "A la Seguretat Social"], a: 1 },
+      { q: "Quina obligació té l'autònom en contractar el seu primer treballador?", o: ["Donar d'alta el treballador abans que comenci i cotitzar per ell", "Esperar la primera factura", "Cap", "Pagar l'IVA del salari"], a: 0 }
+    ],
+    match: {
+      c: ["Model 303", "Model 111", "Model 390", "Model 115", "Model 130"],
+      d: ["Pagament fraccionat de l'IRPF de l'autònom", "Resum anual de l'IVA", "Retencions per lloguer de local", "IVA trimestral", "Retencions a treballadors i professionals"],
+      a: [3, 4, 1, 2, 0]
+    },
+    gaps: [
+      { t: "El règim de la Seguretat Social dels autònoms es diu ____.", ans: ["RETA"] },
+      { t: "Els impostos es classifiquen en directes i ____.", ans: ["indirectes", "indirecte"] },
+      { t: "El resultat del model 303 és l'IVA ____ menys l'IVA suportat.", ans: ["repercutit"] },
+      { t: "El model 130 és un pagament ____ de l'IRPF de l'autònom.", ans: ["fraccionat"] },
+      { t: "La declaració responsable per obrir un taller es presenta a l'____.", ans: ["ajuntament"] }
+    ],
+    short: [
+      { q: "Quines són les sigles del document únic electrònic per tramitar la constitució d'una empresa?", ans: ["DUE"] },
+      { q: "Com s'anomena l'impost que cobra l'AEAT sobre la renda de les persones físiques? (sigles)", ans: ["IRPF"] },
+      { q: "Quin tipus de factura s'utilitza per a operacions d'import petit?", ans: ["simplificada", "factura simplificada"] },
+      { q: "Com s'anomena el tribut que paguen els propietaris d'immobles i cobren els ajuntaments? (sigles)", ans: ["IBI"] },
+      { q: "Quin model resumeix anualment les retencions a treballadors i professionals? (número)", ans: ["190", "model 190"] }
+    ],
+    caso: "Un electricista naval autònom inicia activitat a Ciutadella. Al primer trimestre factura 9.000 € més IVA al 21 %. Les compres i despeses deduïbles sumen 3.000 € més IVA al 21 %. Es demana: a) Calcula l'IVA repercutit, l'IVA suportat i el resultat del model 303, i indica el termini de presentació. b) Calcula el rendiment net i el pagament fraccionat del model 130 (20 %). c) Indica quins tràmits d'alta ha de fer abans de començar a treballar i quines obligacions laborals tindria si contractés un ajudant.",
+    casoSol: "a) IVA repercutit: 9.000 × 21 % = 1.890 €. IVA suportat: 3.000 × 21 % = 630 €. Resultat: 1.890 − 630 = 1.260 € a ingressar; termini fins al 20 d'abril (1T). b) Rendiment net: 9.000 − 3.000 = 6.000 €; model 130: 20 % = 1.200 €. c) Alta al RETA abans de començar l'activitat; model 036/037; declaració responsable o llicència municipal a l'ajuntament. Si contracta un ajudant: alta abans que comenci, nòmina, cotització per ell i conveni col·lectiu que correspongui."
+  }
+};
+
+/* ===================== AVATAR (mecánico, vector simple) ===================== */
+const AVATAR = `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+  <rect width="100" height="100" fill="#e4f7ee"/>
+  <path d="M18 100 L22 72 Q50 60 78 72 L82 100 Z" fill="#f59e0b"/>
+  <rect x="40" y="70" width="20" height="14" rx="3" fill="#1f5f8b"/>
+  <rect x="44" y="52" width="12" height="10" fill="#e9b98f"/>
+  <circle cx="50" cy="42" r="18" fill="#f2c9a0"/>
+  <path d="M30 40 Q50 14 70 40 Z" fill="#1f5f8b"/>
+  <rect x="28" y="37" width="44" height="6" rx="3" fill="#174a6e"/>
+  <circle cx="43" cy="46" r="2.2" fill="#2b2b2b"/>
+  <circle cx="57" cy="46" r="2.2" fill="#2b2b2b"/>
+  <path d="M43 54 Q50 59 57 54" stroke="#2b2b2b" stroke-width="2" fill="none" stroke-linecap="round"/>
+  <g transform="rotate(35 78 70)"><rect x="74" y="50" width="8" height="30" rx="3" fill="#8e9aaf"/><circle cx="78" cy="48" r="7" fill="#8e9aaf"/><rect x="75" y="44" width="6" height="7" fill="#bfc8d6"/></g>
+</svg>`;
+
+/* ===================== ESTADO ===================== */
+let lang = "es";
+let ans = {};          // respuestas (t0, m0, g0, s0, case, name, email)
+let graded = null;     // resultados de corrección
+let started = false, startTime = 0, timerId = null, sent = false, sending = false;
+const TOTAL_Q = () => DATA[lang].test.length + DATA[lang].match.c.length + DATA[lang].gaps.length + DATA[lang].short.length + 1;
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? "" : s).replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;");
+const norm = s => String(s).normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().replace(/[^a-z0-9]/g,"");
+const fmt = n => String(Math.round(n * 100) / 100).replace(".", ",");
+
+/* ===================== PUNTUACIÓN ===================== */
+function grade() {
+  const D = DATA[lang], U = UI[lang];
+  const res = {};
+  let score = 0;
+  D.test.forEach((t, i) => {
+    const k = "t" + i, has = ans[k] !== undefined && ans[k] !== "";
+    const ok = has && String(ans[k]) === String(t.a);
+    res[k] = { ok, label: U.pre.t + (i + 1), mine: has ? t.o[Number(ans[k])] : U.empty, right: t.o[t.a], sec: 0 };
+    if (ok) score += 0.2;
+  });
+  D.match.c.forEach((c, i) => {
+    const k = "m" + i, has = ans[k] !== undefined && ans[k] !== "";
+    const ok = has && String(ans[k]) === String(D.match.a[i]);
+    res[k] = { ok, label: U.pre.r + (i + 1) + " " + c, mine: has ? D.match.d[Number(ans[k])] : U.empty, right: D.match.d[D.match.a[i]], sec: 1 };
+    if (ok) score += 0.2;
+  });
+  D.gaps.forEach((g, i) => {
+    const k = "g" + i, given = norm(ans[k] || ""), ok = given !== "" && g.ans.some(x => norm(x) === given);
+    res[k] = { ok, label: U.pre.h + (i + 1), mine: ans[k] || U.empty, right: g.ans[0], sec: 2 };
+    if (ok) score += 0.2;
+  });
+  D.short.forEach((s, i) => {
+    const k = "s" + i, given = norm(ans[k] || ""), ok = given !== "" && s.ans.some(x => norm(x) === given);
+    res[k] = { ok, label: U.pre.s + (i + 1), mine: ans[k] || U.empty, right: s.ans[0], sec: 3 };
+    if (ok) score += 0.2;
+  });
+  const sec = [0, 0, 0, 0];
+  Object.values(res).forEach(r => { if (r.ok) sec[r.sec] += 0.2; });
+  return { res, score: Math.round(score * 100) / 100, sec: sec.map(x => Math.round(x * 100) / 100) };
+}
+
+/* ===================== RENDER ===================== */
+function labels() {
+  const U = UI[lang];
+  $("brandTxt").textContent = U.brand;
+  $("nav").innerHTML = U.nav.map((n, i) => `<a href="${n[0]}" class="${i === 0 ? "on" : ""}">${n[1]}</a>`).join("");
+  $("tipT").textContent = U.tipT;
+  $("tipX").textContent = U.tipX;
+  $("greet").textContent = ans.name ? U.greetHi + ans.name + " 👋" : U.greetNo;
+  $("sub").textContent = U.sub;
+  $("idT").textContent = U.idT;
+  $("idH").textContent = U.idH;
+  $("lblName").textContent = U.name;
+  $("lblEmail").textContent = U.email;
+  $("btnStart").textContent = U.start;
+  $("btnCorr").textContent = U.corr;
+  $("btnSend").textContent = sent ? U.sentBtn : U.send;
+  $("lang").value = lang;
+  $("avatar").innerHTML = AVATAR;
+  $("inName").value = ans.name || "";
+  $("inEmail").value = ans.email || "";
+  $("inName").readOnly = started;
+  $("inEmail").readOnly = started;
+  $("btnStart").disabled = started;
+  $("btnCorr").disabled = !started;
+  $("btnSend").disabled = !started || sent;
+}
+
+function statCards() {
+  const U = UI[lang];
+  const answered = countAnswered();
+  const total = TOTAL_Q();
+  const remain = started ? Math.max(0, DURATION_MIN * 60 - Math.floor((Date.now() - startTime) / 1000)) : DURATION_MIN * 60;
+  const mm = String(Math.floor(remain / 60)).padStart(2, "0"), ss = String(remain % 60).padStart(2, "0");
+  const low = started && remain <= 300 ? " low" : "";
+  const score = graded ? fmt(grade().score) : "—";
+  $("cards").innerHTML = `
+    <div class="stat"><div class="l">${U.cTime}</div><div class="v timer${low}" id="tmr">${mm}:${ss}</div><div class="s">${U.cTimeS}</div></div>
+    <div class="stat"><div class="l">${U.cAns}</div><div class="v">${answered}</div><div class="s">${U.cAnsS} (${total})</div></div>
+    <div class="stat"><div class="l">${U.cGroup}</div><div class="v">TMV26B</div><div class="s">${U.cGroupS}</div></div>
+    <div class="stat"><div class="l">${U.cScore}</div><div class="v">${score}</div><div class="s">${U.cScoreS}</div></div>`;
+}
+
+function countAnswered() {
+  let n = 0;
+  DATA[lang].test.forEach((_, i) => { if (ans["t" + i] !== undefined && ans["t" + i] !== "") n++; });
+  DATA[lang].match.c.forEach((_, i) => { if (ans["m" + i] !== undefined && ans["m" + i] !== "") n++; });
+  DATA[lang].gaps.forEach((_, i) => { if ((ans["g" + i] || "").trim() !== "") n++; });
+  DATA[lang].short.forEach((_, i) => { if ((ans["s" + i] || "").trim() !== "") n++; });
+  if ((ans.case || "").trim() !== "") n++;
+  return n;
+}
+
+function render() {
+  const U = UI[lang], D = DATA[lang];
+  labels();
+  statCards();
+  const mark = k => graded && graded[k] ? (graded[k].ok ? " ok" : " ko") : "";
+  const solLine = k => graded && graded[k] ? `<div class="sol">${graded[k].ok ? U.ok : U.ko}. ${U.right}: ${esc(graded[k].right)}</div>` : "";
+  let h = "";
+
+  h += `<section id="s1"><div class="panel"><h2>${U.secs[0]}</h2><p class="hint">&nbsp;</p>`;
+  D.test.forEach((t, i) => {
+    const k = "t" + i;
+    h += `<div class="q${mark(k)}"><h3>${i + 1}. ${t.q}</h3>`;
+    t.o.forEach((o, j) => {
+      h += `<label class="opt"><input type="radio" name="${k}" data-k="${k}" value="${j}" ${String(ans[k]) === String(j) ? "checked" : ""}> ${esc(o)}</label>`;
+    });
+    h += solLine(k) + `</div>`;
+  });
+  h += `</div></section>`;
+
+  h += `<section id="s2"><div class="panel"><h2>${U.secs[1]}</h2><table>`;
+  D.match.c.forEach((c, i) => {
+    const k = "m" + i;
+    h += `<tr><td class="k">${c}</td><td><select class="sel" data-k="${k}"><option value="">${U.choose}</option>`;
+    D.match.d.forEach((d, j) => { h += `<option value="${j}" ${String(ans[k]) === String(j) ? "selected" : ""}>${esc(d)}</option>`; });
+    h += `</select>`;
+    if (graded && graded[k]) h += `<div class="sol">${graded[k].ok ? U.ok : U.ko}. ${U.right}: ${esc(graded[k].right)}</div>`;
+    h += `</td></tr>`;
+  });
+  h += `</table></div></section>`;
+
+  h += `<section id="s3"><div class="panel"><h2>${U.secs[2]}</h2>`;
+  D.gaps.forEach((g, i) => {
+    const k = "g" + i, parts = g.t.split("____");
+    h += `<div class="q${mark(k)}"><p style="margin:0">${parts[0]}<input class="gap" type="text" data-k="${k}" value="${esc(ans[k])}">${parts[1] || ""}</p>${solLine(k)}</div>`;
+  });
+  h += `</div></section>`;
+
+  h += `<section id="s4"><div class="panel"><h2>${U.secs[3]}</h2>`;
+  D.short.forEach((s, i) => {
+    const k = "s" + i;
+    h += `<div class="q${mark(k)}"><p style="margin:0 0 6px">${i + 1}. ${s.q}</p><input type="text" data-k="${k}" value="${esc(ans[k])}">${solLine(k)}</div>`;
+  });
+  h += `</div></section>`;
+
+  h += `<section id="s5"><div class="panel"><h2>${U.secs[4]}</h2><div class="q"><p style="margin:0 0 8px">${D.caso}</p><label class="f">${U.caseLbl}<textarea data-k="case">${esc(ans.case)}</textarea></label>`;
+  if (graded) h += `<div class="sol"><b>${U.sol}:</b> ${D.casoSol}</div>`;
+  h += `</div></div></section>`;
+
+  $("form").innerHTML = h;
+  $("fs").disabled = !started;
+}
+
+function showResult(score, sec, extra) {
+  const U = UI[lang];
+  const box = $("result");
+  box.style.display = "block";
+  box.innerHTML = `<div class="muted">${U.resTitle}</div>
+    <div class="score">${U.prov} ${fmt(score)} ${U.of}</div>
+    <div class="muted">${U.pend}</div>
+    ${extra ? `<div style="margin-top:8px">${extra}</div>` : ""}`;
+}
+
+/* ===================== ACCIONES ===================== */
+function correct() {
+  const r = grade();
+  graded = r.res;
+  render();
+  showResult(r.score, r.sec);
+  return r;
+}
+
+function validate() {
+  const U = UI[lang];
+  const name = (ans.name || "").trim(), email = (ans.email || "").trim();
+  if (!name) return U.errName;
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return U.errEmail;
+  return "";
+}
+
+function startExam() {
+  $("idErr").textContent = "";
+  const e = validate();
+  if (e) { $("idErr").textContent = e; return; }
+  started = true;
+  startTime = Date.now();
+  timerId = setInterval(tick, 1000);
+  render();
+  $("idPanel").style.opacity = ".85";
+}
+
+function tick() {
+  const remain = DURATION_MIN * 60 - Math.floor((Date.now() - startTime) / 1000);
+  const el = $("tmr");
+  if (remain <= 0) {
+    clearInterval(timerId);
+    if (el) el.textContent = "00:00";
+    $("err").textContent = UI[lang].timeUp;
+    if (!sent && !sending) send(true);
+    return;
+  }
+  const mm = String(Math.floor(remain / 60)).padStart(2, "0"), ss = String(remain % 60).padStart(2, "0");
+  if (el) { el.textContent = mm + ":" + ss; el.classList.toggle("low", remain <= 300); }
+}
+
+async function send(auto) {
+  const U = UI[lang], D = DATA[lang];
+  if (sent || sending) return;
+  if (!started) return;
+  if (!auto) {
+    $("err").textContent = "";
+  }
+  if (SCRIPT_URL.indexOf("PEGA_AQUI") === 0) { $("err").textContent = U.errScript; return; }
+
+  const r = correct();
+  const usedMin = Math.round((Date.now() - startTime) / 60000 * 10) / 10;
+  const items = Object.keys(graded).map(k => ({ id: k, pregunta: graded[k].label, respuesta: graded[k].mine, correcta: graded[k].right, ok: graded[k].ok, puntos: graded[k].ok ? 0.2 : 0 }));
+  const payload = {
+    prueba: "UD2 RA2 · IB2301 · " + "TMV26B",
+    fecha: new Date().toISOString(),
+    nombre: (ans.name || "").trim(),
+    correo: (ans.email || "").trim(),
+    grupo: "TMV26B",
+    idioma: lang === "es" ? "Español" : "Català",
+    duracion_min: DURATION_MIN,
+    tiempo_usado_min: usedMin,
+    puntos: { test: r.sec[0], relacionar: r.sec[1], huecos: r.sec[2], breves: r.sec[3], automatica: r.score, max_automatica: TOTAL_AUTO, caso_max: CASE_MAX },
+    caso: ans.case || "",
+    caso_solucion: D.casoSol,
+    detalle: items
+  };
+
+  sending = true;
+  $("btnSend").disabled = true;
+  $("btnSend").textContent = U.sending;
+  try {
+    // Apps Script no admite CORS con lectura de respuesta: se envía como texto plano sin preflight.
+    await fetch(SCRIPT_URL, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(payload) });
+    sent = true;
+    clearInterval(timerId);
+    $("btnSend").textContent = U.sentBtn;
+    showResult(r.score, r.sec, U.sent);
+  } catch (err) {
+    sending = false;
+    $("btnSend").disabled = false;
+    $("btnSend").textContent = U.send;
+    $("err").textContent = "Error de conexión. Vuelve a pulsar Enviar.";
+    return;
+  }
+  sending = false;
+}
+
+/* ===================== EVENTOS ===================== */
+document.addEventListener("input", e => {
+  const k = e.target.dataset && e.target.dataset.k;
+  if (!k) return;
+  ans[k] = e.target.value;
+  if (k === "name") $("greet").textContent = e.target.value.trim() ? UI[lang].greetHi + e.target.value.trim() + " 👋" : UI[lang].greetNo;
+  statCards();
+});
+document.addEventListener("change", e => {
+  const k = e.target.dataset && e.target.dataset.k;
+  if (!k) return;
+  ans[k] = e.target.value;
+  statCards();
+});
+$("lang").addEventListener("change", e => {
+  lang = e.target.value;
+  render();
+  if (graded) showResult(grade().score, grade().sec);
+});
+$("btnStart").addEventListener("click", startExam);
+$("btnCorr").addEventListener("click", () => { $("err").textContent = ""; correct(); });
+$("btnSend").addEventListener("click", () => send(false));
+
+setInterval(() => { if (!started) statCards(); }, 1000);
+render();
+</script>
+</body>
+</html>
